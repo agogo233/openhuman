@@ -12,9 +12,6 @@ permissions:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    # 仅在上游仓库发布到 GHCR；fork 的 GITHUB_TOKEN 无法推送到
-    # tinyhumansai 组织的包，会报 permission_denied。
-    if: github.repository == 'tinyhumansai/openhuman'
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -33,7 +30,9 @@ jobs:
         run: |
           CONTAINER_NAME="openhuman-core"
           echo "CONTAINER_NAME=$CONTAINER_NAME" >> $GITHUB_ENV
-          IMAGE_NAME="tinyhumansai/openhuman-core"
+          # 镜像名跟随当前仓库 owner：上游推送到 ghcr.io/tinyhumansai/openhuman-core，
+          # fork 推送到 ghcr.io/<owner>/openhuman-core，各自用本仓库的 GITHUB_TOKEN。
+          IMAGE_NAME="${GITHUB_REPOSITORY_OWNER}/openhuman-core"
           echo "IMAGE_NAME=$IMAGE_NAME" >> $GITHUB_ENV
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF#refs/tags/v}"
