@@ -12,6 +12,9 @@ permissions:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    # 仅在上游仓库发布到 GHCR；fork 的 GITHUB_TOKEN 无法推送到
+    # tinyhumansai 组织的包，会报 permission_denied。
+    if: github.repository == 'tinyhumansai/openhuman'
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
