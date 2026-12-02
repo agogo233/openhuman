@@ -721,6 +721,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': 'Última verificación',
   'settings.about.checking': 'Verificando...',
   'settings.about.checkForUpdates': 'Buscar actualizaciones',
+  'settings.about.updateDisabled': 'Las actualizaciones están desactivadas',
   'settings.about.releases': 'Versiones',
   'settings.about.releasesDesc':
     'Explora las notas de versión y compilaciones anteriores en GitHub.',

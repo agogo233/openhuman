@@ -10,6 +10,7 @@ function makeSnapshot(overrides: Partial<CoreAppSnapshot> = {}): CoreAppSnapshot
     onboardingCompleted: true,
     chatOnboardingCompleted: false,
     analyticsEnabled: false,
+    updateEnabled: false,
     localState: { encryptionKey: null, onboardingTasks: null, keyringConsent: null },
     keyringStatus: {
       available: true,
@@ -27,6 +28,10 @@ function makeSnapshot(overrides: Partial<CoreAppSnapshot> = {}): CoreAppSnapshot
 describe('isWelcomeLocked', () => {
   it('keeps analytics off before the first core snapshot arrives', () => {
     expect(getCoreStateSnapshot().snapshot.analyticsEnabled).toBe(false);
+  });
+
+  it('keeps auto-update off before the first core snapshot arrives', () => {
+    expect(getCoreStateSnapshot().snapshot.updateEnabled).toBe(false);
   });
 
   it('[#1123] always returns false — welcome lockdown replaced by Joyride walkthrough', () => {

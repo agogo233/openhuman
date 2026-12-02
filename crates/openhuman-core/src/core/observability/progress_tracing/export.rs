@@ -96,7 +96,7 @@ pub(crate) fn export_spans(config: &AgentTracingConfig, spans: &[TraceSpan]) {
 ///
 /// Two independent paths, both best-effort and never fatal to a turn:
 ///
-/// 1. **Usage-data sharing** (`observability.share_usage_data`, on by default):
+/// 1. **Usage-data sharing** (`observability.share_usage_data`, off by default):
 ///    hand the run's spans to every registered [`TraceSink`](super::TraceSink)
 ///    (the TinyHumans layer registers its Langfuse proxy push). A failure (no
 ///    live session, network, rejected payload) just logs; there is no local

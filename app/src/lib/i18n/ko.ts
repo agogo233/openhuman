@@ -693,6 +693,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': '마지막 확인',
   'settings.about.checking': '확인 중...',
   'settings.about.checkForUpdates': '업데이트 확인',
+  'settings.about.updateDisabled': '업데이트가 비활성화됨',
   'settings.about.releases': '릴리스',
   'settings.about.releasesDesc': 'GitHub에서 릴리스 노트와 이전 빌드를 찾아보세요.',
   'settings.about.openReleases': 'GitHub 릴리스 열기',

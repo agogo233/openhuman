@@ -688,6 +688,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': 'آخر فحص',
   'settings.about.checking': 'جارٍ التحقق...',
   'settings.about.checkForUpdates': 'التحقق من التحديثات',
+  'settings.about.updateDisabled': 'التحديثات معطلة',
   'settings.about.releases': 'الإصدارات',
   'settings.about.releasesDesc': 'تصفح ملاحظات الإصدار والإصدارات السابقة على GitHub.',
   'settings.about.openReleases': 'فتح إصدارات GitHub',

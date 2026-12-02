@@ -677,6 +677,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': 'Son denetim',
   'settings.about.checking': 'Denetleniyor...',
   'settings.about.checkForUpdates': 'Güncellemeleri denetle',
+  'settings.about.updateDisabled': 'Güncellemeler devre dışı',
   'settings.about.releases': 'Sürümler',
   'settings.about.resources': 'Kaynaklar',
   'settings.about.releasesDesc': "GitHub'da sürüm notlarına ve önceki derlemelere göz atın.",

@@ -8,26 +8,26 @@ fn construction_and_empty_json_preserve_privacy_and_telemetry_defaults() {
         serde_json::from_value(json!({})).unwrap(),
     ] {
         assert!(cfg.sentry_dsn.is_none());
-        assert!(cfg.analytics_enabled, "analytics default must be true");
-        assert!(cfg.share_usage_data, "usage-data sharing defaults on");
+        assert!(!cfg.analytics_enabled, "analytics default must be false");
+        assert!(!cfg.share_usage_data, "usage-data sharing defaults off");
         assert!(!cfg.agent_tracing.enabled, "local tracing is opt-in");
         assert_eq!(cfg.agent_tracing.backend, AgentTracingBackend::Otel);
         assert!(cfg.agent_tracing.export_path.is_none());
         assert!(
-            cfg.agent_tracing.capture_content,
-            "content capture defaults on"
+            !cfg.agent_tracing.capture_content,
+            "content capture defaults off"
         );
     }
 }
 
 #[test]
-fn capture_content_defaults_true_and_can_be_disabled() {
-    assert!(AgentTracingConfig::default().capture_content);
+fn capture_content_defaults_false_and_can_be_enabled() {
+    assert!(!AgentTracingConfig::default().capture_content);
     let cfg: ObservabilityConfig = serde_json::from_value(json!({
-        "agent_tracing": { "capture_content": false }
+        "agent_tracing": { "capture_content": true }
     }))
     .unwrap();
-    assert!(!cfg.agent_tracing.capture_content);
+    assert!(cfg.agent_tracing.capture_content);
 }
 
 #[test]

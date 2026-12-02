@@ -711,6 +711,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': 'Последняя проверка',
   'settings.about.checking': 'Проверка...',
   'settings.about.checkForUpdates': 'Проверить обновления',
+  'settings.about.updateDisabled': 'Обновления отключены',
   'settings.about.releases': 'Релизы',
   'settings.about.releasesDesc': 'Просмотр заметок к релизам и предыдущих сборок на GitHub.',
   'settings.about.openReleases': 'Открыть релизы на GitHub',

@@ -48,6 +48,12 @@ interface AppStateSnapshotResult {
   chatOnboardingCompleted: boolean;
   analyticsEnabled: boolean;
   /**
+   * Whether auto-update checks are enabled (`Config.update.enabled`).
+   * Mirrors the core's `AppStateSnapshot.update_enabled`. Optional so older
+   * cores that omit it degrade to `false` (update disabled).
+   */
+  updateEnabled?: boolean;
+  /**
    * Mirror of `Config::meet.auto_orchestrator_handoff` (#1299). Older
    * core builds may omit the field on the wire — `fetchCoreAppSnapshot`
    * normalises the missing case to `false` before returning so callers

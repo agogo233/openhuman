@@ -773,6 +773,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': '最終確認',
   'settings.about.checking': '確認中...',
   'settings.about.checkForUpdates': '更新を確認',
+  'settings.about.updateDisabled': '自動更新は無効です',
   'settings.about.releases': 'リリース',
   'settings.about.resources': 'リソース',
   'settings.about.releasesDesc': 'GitHubでリリースノートと以前のビルドを閲覧できます。',

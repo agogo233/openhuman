@@ -12,6 +12,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test/test-utils';
+import { patchCoreStateSnapshot } from '../lib/coreState/store';
 import AppUpdatePrompt from '../AppUpdatePrompt';
 
 const hoisted = vi.hoisted(() => ({
@@ -64,6 +65,7 @@ describe('AppUpdatePrompt', () => {
     mockDownloadAppUpdate.mockReset();
     mockInstallAppUpdate.mockReset();
     mockIsTauri.mockReturnValue(true);
+    patchCoreStateSnapshot({ snapshot: { updateEnabled: true } });
   });
 
   it('stays silent while a download is in progress', async () => {
@@ -253,5 +255,24 @@ describe('AppUpdatePrompt', () => {
 
     await new Promise(resolve => setTimeout(resolve, 30));
     expect(screen.queryByTestId('app-update-prompt')).not.toBeInTheDocument();
+  });
+
+  it('renders nothing and skips auto-check when updateEnabled is false', async () => {
+    patchCoreStateSnapshot({ snapshot: { updateEnabled: false } });
+    mockCheckAppUpdate.mockResolvedValueOnce({
+      current_version: '0.50.0',
+      available: true,
+      available_version: '0.51.0',
+      body: null,
+    });
+
+    renderWithProviders(<AppUpdatePrompt initialCheckDelayMs={0} recheckIntervalMs={0} />);
+
+    // Give the auto-check timer a chance to fire — it must not, since
+    // updateEnabled is false.
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    expect(screen.queryByTestId('app-update-prompt')).not.toBeInTheDocument();
+    expect(mockCheckAppUpdate).not.toHaveBeenCalled();
   });
 });

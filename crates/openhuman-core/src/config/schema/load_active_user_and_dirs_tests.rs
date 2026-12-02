@@ -580,23 +580,22 @@ fn env_overlay_toggles_agent_tracing_capture_content() {
     // top of the file) so a concurrent test's env mutation can't race in.
     let _g = env_lock();
 
-    // ON by default since #4498 (`default_capture_content() == true` — traces
-    // without content aren't actionable in Langfuse). This assertion was left
-    // asserting the pre-#4498 `false` default and is corrected here.
+    // OFF by default (privacy-conservative: traces without content are
+    // safer and still carry metadata/token/cost figures).
     let mut cfg = Config::default();
-    assert!(cfg.observability.agent_tracing.capture_content);
-
-    // An explicit falsy env value turns it off.
-    cfg.apply_env_overlay_with(
-        &HashMapEnv::new().with("OPENHUMAN_AGENT_TRACING_CAPTURE_CONTENT", "off"),
-    );
     assert!(!cfg.observability.agent_tracing.capture_content);
 
-    // A truthy value turns it back on.
+    // A truthy env value turns it on.
     cfg.apply_env_overlay_with(
         &HashMapEnv::new().with("OPENHUMAN_AGENT_TRACING_CAPTURE_CONTENT", "true"),
     );
     assert!(cfg.observability.agent_tracing.capture_content);
+
+    // An explicit falsy value turns it back off.
+    cfg.apply_env_overlay_with(
+        &HashMapEnv::new().with("OPENHUMAN_AGENT_TRACING_CAPTURE_CONTENT", "off"),
+    );
+    assert!(!cfg.observability.agent_tracing.capture_content);
 }
 
 #[test]

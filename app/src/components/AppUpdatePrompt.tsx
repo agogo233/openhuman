@@ -17,6 +17,7 @@ import { useCallback, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useAppUpdate } from '../hooks/useAppUpdate';
+import { useCoreState } from '../providers/CoreStateProvider';
 import { useT } from '../lib/i18n/I18nContext';
 import { formatBytes } from '../utils/format';
 import Button from './ui/Button';
@@ -46,8 +47,15 @@ function shouldShow(phase: ReturnType<typeof useAppUpdate>['phase']): boolean {
 
 const AppUpdatePrompt = (props: AppUpdatePromptProps) => {
   const { t } = useT();
+  const { snapshot } = useCoreState();
+  const updateEnabled = snapshot.updateEnabled;
+  // When auto-update is disabled, skip the auto-check cadence entirely and
+  // render nothing — the Tauri updater plugin is also disabled at the
+  // config level, so any manual check would fail with an error banner.
+  // `props.autoCheck` (used by tests to disable the cadence) takes
+  // precedence; otherwise the core's `updateEnabled` flag drives it.
   const { phase, info, bytesDownloaded, totalBytes, error, install, download, reset } =
-    useAppUpdate(props);
+    useAppUpdate({ ...props, autoCheck: props.autoCheck ?? updateEnabled });
 
   const [dismissed, setDismissed] = useState(false);
   const [prevPhase, setPrevPhase] = useState(phase);
@@ -83,7 +91,7 @@ const AppUpdatePrompt = (props: AppUpdatePromptProps) => {
     setDismissed(true);
   }, [currentErrorKey, reset]);
 
-  if (!shouldShow(phase) || dismissed) return null;
+  if (!updateEnabled || !shouldShow(phase) || dismissed) return null;
 
   const newVersion = info?.available_version ?? null;
   const currentVersion = info?.current_version ?? null;

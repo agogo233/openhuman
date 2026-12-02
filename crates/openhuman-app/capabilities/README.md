@@ -17,8 +17,7 @@ macOS and Windows. It grants:
 | `notification:default`, `allow-is-permission-granted`, `allow-request-permission`, `allow-notify` | The notification plugin. On macOS the app's own `native_notifications` commands give the real permission state; see [`../src/native_notifications/`](../src/native_notifications/README.md). |
 | `opener:default`, `opener:allow-reveal-item-in-dir` | Opening files and revealing them in the file manager. |
 | `opener:allow-open-url` (scoped) | Opening only these URLs from the renderer: `obsidian://open*`, `https://ollama.com/*`, the macOS Accessibility and Screen Recording privacy panes, and `ms-settings:privacy` on Windows. |
-| `updater:default` | The updater plugin. |
-| `allow-core-process`, `allow-workspace-files`, `allow-artifact-download`, `allow-artifact-save`, `allow-directory-picker`, `allow-app-update`, `allow-loopback-oauth` | The app's own command sets, defined in [`../permissions/`](../permissions/README.md). |
+| `allow-core-process`, `allow-workspace-files`, `allow-artifact-download`, `allow-artifact-save`, `allow-directory-picker`, `allow-loopback-oauth` | The app's own command sets, defined in [`../permissions/`](../permissions/README.md). |
 
 The `$schema` field points at `../gen/schemas/desktop-schema.json`, which
 `tauri_build` generates; it is not checked in.

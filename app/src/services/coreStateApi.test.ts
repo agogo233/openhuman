@@ -20,6 +20,7 @@ function makeSnapshotResult(overrides: Record<string, unknown> = {}) {
     currentUser: null,
     onboardingCompleted: false,
     analyticsEnabled: true,
+    updateEnabled: true,
     localState: { encryptionKey: null, onboardingTasks: null, keyringConsent: null },
     keyringStatus: {
       available: true,

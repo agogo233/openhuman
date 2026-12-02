@@ -48,6 +48,7 @@ describe('oauthAuthReadiness', () => {
         onboardingCompleted: false,
         chatOnboardingCompleted: false,
         analyticsEnabled: false,
+        updateEnabled: false,
         localState: { encryptionKey: null, onboardingTasks: null, keyringConsent: null },
         keyringStatus: {
           available: true,
@@ -114,6 +115,7 @@ describe('oauthAuthReadiness', () => {
         onboardingCompleted: false,
         chatOnboardingCompleted: false,
         analyticsEnabled: false,
+        updateEnabled: false,
         localState: { encryptionKey: null, onboardingTasks: null, keyringConsent: null },
         keyringStatus: {
           available: true,

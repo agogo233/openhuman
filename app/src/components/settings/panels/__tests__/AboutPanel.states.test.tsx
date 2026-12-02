@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../../../test/test-utils';
+import { patchCoreStateSnapshot } from '../../../../lib/coreState/store';
 import { LATEST_APP_DOWNLOAD_URL } from '../../../../utils/config';
 import type { AppUpdateInfo } from '../../../../utils/tauriCommands/core';
 import AboutPanel from '../AboutPanel';
@@ -98,6 +99,7 @@ beforeEach(() => {
   hoisted.updateState.check = vi.fn(async () => null);
   hoisted.mockInvoke.mockResolvedValue('http://127.0.0.1:1234');
   hoisted.mockIsTauriEnvironment.mockReturnValue(true);
+  patchCoreStateSnapshot({ snapshot: { updateEnabled: true } });
 });
 
 afterEach(() => {
@@ -279,5 +281,16 @@ describe('AboutPanel — releases link', () => {
     // name. `AboutPanel.tsx:152` passes `LATEST_APP_DOWNLOAD_URL`, so that is
     // what the assertion should name. Caught in review by `coderabbitai`.
     expect(hoisted.mockOpenUrl).toHaveBeenCalledWith(LATEST_APP_DOWNLOAD_URL);
+  });
+});
+
+describe('AboutPanel — update disabled state', () => {
+  it('hides the check button and shows a disabled notice when updateEnabled is false', () => {
+    patchCoreStateSnapshot({ snapshot: { updateEnabled: false } });
+    renderAbout();
+
+    expect(screen.queryByRole('button', { name: /check for updates/i })).not.toBeInTheDocument();
+    expect(screen.getByTestId('about-update-disabled')).toBeInTheDocument();
+    expect(screen.getByTestId('about-update-disabled').textContent).toMatch(/disabled/i);
   });
 });

@@ -52,6 +52,13 @@ export interface CoreAppSnapshot {
   chatOnboardingCompleted: boolean;
   analyticsEnabled: boolean;
   /**
+   * Whether auto-update checks are enabled. Mirrors
+   * `Config.update.enabled` in the Rust core. Always concrete at
+   * runtime: `normalizeSnapshot` defaults the wire value (optional on the
+   * RPC response) and `emptySnapshot` carries the default `false`.
+   */
+  updateEnabled: boolean;
+  /**
    * Whether ending a Google Meet call hands the transcript to the
    * orchestrator agent for proactive follow-up actions (drafting Slack
    * messages, scheduling, etc.). Mirrors
@@ -99,6 +106,7 @@ const emptySnapshot: CoreAppSnapshot = {
   onboardingCompleted: false,
   chatOnboardingCompleted: false,
   analyticsEnabled: false,
+  updateEnabled: false,
   localState: { encryptionKey: null, onboardingTasks: null, keyringConsent: null },
   keyringStatus: {
     available: true,

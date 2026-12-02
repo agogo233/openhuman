@@ -711,6 +711,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': 'Terakhir diperiksa',
   'settings.about.checking': 'Memeriksa...',
   'settings.about.checkForUpdates': 'Periksa pembaruan',
+  'settings.about.updateDisabled': 'Pembaruan dinonaktifkan',
   'settings.about.releases': 'Rilis',
   'settings.about.releasesDesc': 'Telusuri catatan rilis dan build sebelumnya di GitHub.',
   'settings.about.openReleases': 'Buka rilis GitHub',

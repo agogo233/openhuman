@@ -656,6 +656,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': '上次检查',
   'settings.about.checking': '检查中...',
   'settings.about.checkForUpdates': '检查更新',
+  'settings.about.updateDisabled': '自动更新已禁用',
   'settings.about.releases': '发布版本',
   'settings.about.releasesDesc': '在 GitHub 上浏览发布说明和早期版本。',
   'settings.about.openReleases': '打开 GitHub 发布',

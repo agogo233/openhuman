@@ -43,6 +43,7 @@ function makeSnapshot(overrides: {
     onboardingCompleted: false,
     chatOnboardingCompleted: false,
     analyticsEnabled: false,
+    updateEnabled: false,
     localState: {},
     runtime: { localAi: null as never, service: null as never },
   };
@@ -69,6 +70,7 @@ function resetCoreStateStore() {
       onboardingCompleted: false,
       chatOnboardingCompleted: false,
       analyticsEnabled: false,
+  updateEnabled: false,
       localState: { encryptionKey: null, onboardingTasks: null, keyringConsent: null },
       keyringStatus: {
         available: true,

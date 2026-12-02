@@ -104,7 +104,8 @@ unless you override that, because it forwards the bearer token verbatim.
 
 Everything above is about local artifacts. For a real agent run, the
 core can export trace spans to Langfuse instead: when
-`observability.share_usage_data` is on (the default), a completed run's spans
+`observability.share_usage_data` is on (off by default; set to `true` to
+enable), a completed run's spans
 go as OTLP/HTTP JSON to the OpenHuman backend's Langfuse proxy,
 `/telemetry/langfuse/otel/v1/traces`, over the same session bearer every other
 backend call uses. The backend stamps the signed-in user on every span, injects
@@ -121,7 +122,8 @@ the root observation. Each finished span is exported once; v4 duplicates a
 span id it receives twice. Langfuse Cloud removes the legacy
 `/api/public/ingestion` trace path on 2026-11-16, and nothing in the core sends
 traces there. Prompt and reply text ride along only while
-`observability.agent_tracing.capture_content` is also on; turning it off keeps
+`observability.agent_tracing.capture_content` is on (off by default; set to
+`true` to capture content); turning it off keeps
 metadata (names, timings, token and cost figures) but drops content. See
 `crates/openhuman-core/src/core/observability/progress_tracing/` and
 `crates/openhuman-core/src/config/schema/observability.rs`.

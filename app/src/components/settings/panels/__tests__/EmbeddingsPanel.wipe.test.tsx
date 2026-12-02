@@ -111,6 +111,7 @@ function setCoreSession() {
       onboardingCompleted: true,
       chatOnboardingCompleted: true,
       analyticsEnabled: false,
+      updateEnabled: false,
       localState: { encryptionKey: null, onboardingTasks: null, keyringConsent: null },
       keyringStatus: {
         available: true,

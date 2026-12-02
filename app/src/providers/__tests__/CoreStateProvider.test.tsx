@@ -39,6 +39,7 @@ function makeSnapshot(overrides: {
     onboardingCompleted: false,
     chatOnboardingCompleted: false,
     analyticsEnabled: false,
+    updateEnabled: false,
     localState: {},
     runtime: { localAi: null as never, service: null as never },
   };
@@ -99,6 +100,7 @@ function resetCoreStateStore() {
       onboardingCompleted: false,
       chatOnboardingCompleted: false,
       analyticsEnabled: true,
+      updateEnabled: true,
       localState: { encryptionKey: null, onboardingTasks: null, keyringConsent: null },
       keyringStatus: {
         available: true,
@@ -1438,5 +1440,51 @@ describe('coreStatePollFailureDebugMessage', () => {
       'refresh failed after 11 consecutive poll failures; bootstrapRetryLimit=5; nextAction=continuing-background-polling-with-warnings-suppressed'
     );
     expect(postBootstrapMessage).not.toContain('11/5');
+  });
+});
+
+describe('CoreStateProvider — updateEnabled snapshot normalization', () => {
+  const fetchSnapshot = vi.mocked(coreStateApi.fetchCoreAppSnapshot);
+
+  beforeEach(() => {
+    fetchSnapshot.mockReset();
+    resetCoreStateStore();
+  });
+
+  it('defaults updateEnabled to false when the wire response omits it', async () => {
+    // Older cores don't include `updateEnabled` in the snapshot. The
+    // `normalizeSnapshot` must default it to `false` so the frontend never
+    // observes `undefined`.
+    const snapshot = makeSnapshot({ userId: 'u1' });
+    delete (snapshot as Record<string, unknown>).updateEnabled;
+
+    fetchSnapshot.mockResolvedValue(snapshot);
+
+    let ctx: CoreStateContextValue | undefined;
+    render(
+      <CoreStateProvider>
+        <Consumer captureCtx={next => { ctx = next; }} />
+      </CoreStateProvider>
+    );
+
+    await waitFor(() => expect(screen.getByTestId('user').textContent).toBe('u1'));
+    expect(ctx!.snapshot.updateEnabled).toBe(false);
+  });
+
+  it('preserves updateEnabled when the wire response includes it', async () => {
+    fetchSnapshot.mockResolvedValue(makeSnapshot({ userId: 'u1' }));
+    // `makeSnapshot` sets updateEnabled: false; override to true to verify
+    // the value flows through unchanged.
+    fetchSnapshot.mockResolvedValueOnce({ ...makeSnapshot({ userId: 'u1' }), updateEnabled: true });
+
+    let ctx: CoreStateContextValue | undefined;
+    render(
+      <CoreStateProvider>
+        <Consumer captureCtx={next => { ctx = next; }} />
+      </CoreStateProvider>
+    );
+
+    await waitFor(() => expect(screen.getByTestId('user').textContent).toBe('u1'));
+    expect(ctx!.snapshot.updateEnabled).toBe(true);
   });
 });

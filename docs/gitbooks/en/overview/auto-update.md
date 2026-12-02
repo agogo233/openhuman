@@ -37,7 +37,7 @@ The core runs the schedule, set under `[update]` in `config.toml`:
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `enabled` | `true` | Turns periodic checks off when set to `false`. |
+| `enabled` | `false` | Turns periodic checks off when set to `false`. |
 | `interval_minutes` | `60` | How often to check. The minimum is 10 minutes. |
 | `restart_strategy` | `self_replace` | `self_replace` restarts in place after staging. `supervisor` stages the update and leaves the restart to whatever manages the process. |
 | `rpc_mutations_enabled` | `true` | Whether a bearer-authenticated RPC client may call the mutating update methods. |

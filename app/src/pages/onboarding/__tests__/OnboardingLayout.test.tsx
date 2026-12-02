@@ -119,6 +119,7 @@ async function setupLayout(onboardingTasks: unknown = null) {
       onboardingCompleted: false,
       chatOnboardingCompleted: false,
       analyticsEnabled: false,
+      updateEnabled: false,
       localState: { encryptionKey: null, onboardingTasks, keyringConsent: null },
       keyringStatus: {
         available: true,

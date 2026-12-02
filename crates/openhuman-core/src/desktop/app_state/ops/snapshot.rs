@@ -121,6 +121,7 @@ pub async fn snapshot(ctx: &DispatchCtx) -> Result<Outcome<AppStateSnapshot>, St
             onboarding_completed: config.onboarding_completed,
             chat_onboarding_completed: config.chat_onboarding_completed,
             analytics_enabled: config.observability.analytics_enabled,
+            update_enabled: config.update.enabled,
             local_state,
             keyring_status,
             runtime,

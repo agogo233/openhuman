@@ -14,6 +14,7 @@ import { GitHubStarCard } from '../../../features/star/GitHubStarCard';
 import { useAppUpdate } from '../../../hooks/useAppUpdate';
 import { useT } from '../../../lib/i18n/I18nContext';
 import { useAppSelector } from '../../../store/hooks';
+import { useCoreState } from '../../../providers/CoreStateProvider';
 import { APP_VERSION, LATEST_APP_DOWNLOAD_URL } from '../../../utils/config';
 import { isTauriEnvironment } from '../../../utils/configPersistence';
 import { openUrl } from '../../../utils/openUrl';
@@ -23,6 +24,8 @@ import SystemDiagnostics from './SystemDiagnostics';
 
 const AboutPanel = () => {
   const { t } = useT();
+  const { snapshot } = useCoreState();
+  const updateEnabled = snapshot.updateEnabled;
   // The auto-cadence is already running via the global <AppUpdatePrompt />;
   // disable it here so opening the panel doesn't double-trigger probes.
   const { phase, info, error, check } = useAppUpdate({ autoCheck: false });
@@ -102,22 +105,28 @@ const AboutPanel = () => {
               )}
             </p>
           </div>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            leadingIcon={
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${isChecking ? 'animate-spin' : ''}`}
-                aria-hidden
-              />
-            }
-            onClick={handleCheck}
-            disabled={isChecking}
-            data-testid="about-check-updates"
-            className="shrink-0">
-            {isChecking ? t('settings.about.checking') : t('settings.about.checkForUpdates')}
-          </Button>
+          {updateEnabled ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              leadingIcon={
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${isChecking ? 'animate-spin' : ''}`}
+                  aria-hidden
+                />
+              }
+              onClick={handleCheck}
+              disabled={isChecking}
+              data-testid="about-check-updates"
+              className="shrink-0">
+              {isChecking ? t('settings.about.checking') : t('settings.about.checkForUpdates')}
+            </Button>
+          ) : (
+            <span className="shrink-0 text-xs text-content-faint" data-testid="about-update-disabled">
+              {t('settings.about.updateDisabled')}
+            </span>
+          )}
         </div>
       </Card>
 

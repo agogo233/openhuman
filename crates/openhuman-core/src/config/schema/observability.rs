@@ -13,15 +13,15 @@ pub struct ObservabilityConfig {
     pub sentry_dsn: Option<String>,
 
     /// Whether anonymized analytics and error reporting is enabled.
-    /// Defaults to `true`. Users can disable via settings or CLI.
+    /// Defaults to `false`. Users can enable via settings or CLI.
     #[serde(default = "default_analytics_enabled")]
     pub analytics_enabled: bool,
 
     /// User consent to share agent-run usage data (structured trace spans)
-    /// with the OpenHuman backend's Langfuse. On by default; opting out stops
-    /// the export. Spans always carry metadata (names/kinds/timings/token &
+    /// with the OpenHuman backend's Langfuse. Off by default; opting in
+    /// starts the export. Spans always carry metadata (names/kinds/timings/token &
     /// cost figures); prompt/reply text and tool I/O ride along only while
-    /// [`AgentTracingConfig::capture_content`] is on (its default). Distinct
+    /// [`AgentTracingConfig::capture_content`] is on (opt-in). Distinct
     /// from [`Self::analytics_enabled`] (Sentry / product analytics) so users
     /// can tune the two independently.
     #[serde(default = "default_share_usage_data")]
@@ -36,11 +36,11 @@ pub struct ObservabilityConfig {
 }
 
 fn default_analytics_enabled() -> bool {
-    true
+    false
 }
 
 fn default_share_usage_data() -> bool {
-    true
+    false
 }
 
 /// Destination format for the agent tracing export. Vendor-neutral
@@ -67,7 +67,7 @@ pub enum AgentTracingBackend {
 ///
 /// Off by default and intentionally side-effect-free when disabled. Spans
 /// always carry metadata (names, counts, timings, token/cost figures) and —
-/// while [`Self::capture_content`] is on (its default) — the turn's
+/// while [`Self::capture_content`] is on — the turn's
 /// prompt/reply plus truncated tool arguments/results. Streamed deltas, raw
 /// error text, and file paths are never exported regardless of the flag,
 /// honoring the project's "never log secrets or full PII" rule for logs.
@@ -86,16 +86,15 @@ pub struct AgentTracingConfig {
     pub export_path: Option<String>,
 
     /// Include the turn's prompt (`input`), the model's reply (`output`), and
-    /// truncated tool arguments/results on exported spans. **On by default**
-    /// (deliberate product decision — traces without content are not actionable
-    /// in Langfuse); set to `false` to fall back to the metadata-only posture.
-    /// Token/cost figures are always exported (they carry no PII) regardless of
+    /// truncated tool arguments/results on exported spans. **Off by default**
+    /// (privacy-conservative); set to `true` to capture content. Token/cost
+    /// figures are always exported (they carry no PII) regardless of
     /// this flag.
     pub capture_content: bool,
 }
 
 fn default_capture_content() -> bool {
-    true
+    false
 }
 
 impl Default for AgentTracingConfig {
@@ -113,7 +112,7 @@ impl Default for ObservabilityConfig {
     fn default() -> Self {
         Self {
             sentry_dsn: None,
-            analytics_enabled: true,
+            analytics_enabled: false,
             share_usage_data: default_share_usage_data(),
             agent_tracing: AgentTracingConfig::default(),
         }

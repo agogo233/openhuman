@@ -7,7 +7,7 @@ import PrivacyPanel from '../PrivacyPanel';
 const setAnalyticsEnabledMock = vi.fn();
 vi.mock('../../../../providers/CoreStateProvider', () => ({
   useCoreState: () => ({
-    snapshot: { analyticsEnabled: false },
+    snapshot: { analyticsEnabled: false, updateEnabled: false },
     setAnalyticsEnabled: (v: boolean) => setAnalyticsEnabledMock(v),
   }),
 }));

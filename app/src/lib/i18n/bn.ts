@@ -697,6 +697,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': 'শেষ পরীক্ষা',
   'settings.about.checking': 'পরীক্ষা হচ্ছে...',
   'settings.about.checkForUpdates': 'আপডেট পরীক্ষা করুন',
+  'settings.about.updateDisabled': 'আপডেট নিষ্ক্রিয়',
   'settings.about.releases': 'রিলিজ',
   'settings.about.releasesDesc': 'GitHub-এ রিলিজ নোট ও আগের বিল্ড দেখুন।',
   'settings.about.openReleases': 'GitHub রিলিজ খুলুন',

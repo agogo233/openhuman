@@ -49,6 +49,9 @@ pub struct AppStateSnapshot {
     /// longer depends on this field.
     pub chat_onboarding_completed: bool,
     pub analytics_enabled: bool,
+    /// Whether auto-update checks are enabled (`Config.update.enabled`).
+    /// Serialized as `updateEnabled` (camelCase via `rename_all`).
+    pub update_enabled: bool,
     pub local_state: StoredAppState,
     pub keyring_status: crate::security::keyring_consent::KeyringStatus,
     pub runtime: RuntimeSnapshot,

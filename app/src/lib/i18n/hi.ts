@@ -703,6 +703,7 @@ const messages: TranslationMap = {
   'settings.about.lastChecked': 'आखिरी बार चेक किया',
   'settings.about.checking': 'चेक हो रहा है...',
   'settings.about.checkForUpdates': 'अपडेट चेक करें',
+  'settings.about.updateDisabled': 'अपडेट disabled हैं',
   'settings.about.releases': 'रिलीज़',
   'settings.about.releasesDesc': 'GitHub पर रिलीज़ नोट्स और पुराने बिल्ड देखें।',
   'settings.about.openReleases': 'GitHub रिलीज़ खोलें',

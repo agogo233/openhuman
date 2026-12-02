@@ -9,6 +9,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../../../test/test-utils';
+import { patchCoreStateSnapshot } from '../../../../lib/coreState/store';
 import AboutPanel from '../AboutPanel';
 
 const hoisted = vi.hoisted(() => ({
@@ -65,6 +66,7 @@ describe('AboutPanel', () => {
     hoisted.mockDownloadAppUpdate.mockReset();
     hoisted.mockInstallAppUpdate.mockReset();
     hoisted.mockIsTauri.mockReturnValue(true);
+    patchCoreStateSnapshot({ snapshot: { updateEnabled: true } });
   });
 
   it('renders the running app version + check button + releases link', () => {
@@ -149,5 +151,15 @@ describe('AboutPanel', () => {
     await waitFor(() => {
       expect(screen.getByText(/endpoint unreachable/)).toBeInTheDocument();
     });
+  });
+
+  it('hides the check button and shows a disabled notice when updateEnabled is false', () => {
+    patchCoreStateSnapshot({ snapshot: { updateEnabled: false } });
+
+    renderWithProviders(<AboutPanel />);
+
+    expect(screen.queryByRole('button', { name: /Check for updates/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId('about-update-disabled')).toBeInTheDocument();
+    expect(screen.getByTestId('about-update-disabled').textContent).toMatch(/disabled/i);
   });
 });

@@ -138,14 +138,12 @@ export const GA_FORCE_DEV = import.meta.env.VITE_GA_FORCE_DEV === 'true';
 
 /** OpenPanel project client id. Leave blank to disable OpenPanel analytics. */
 export const OPENPANEL_CLIENT_ID = (
-  (import.meta.env.VITE_OPENPANEL_CLIENT_ID as string | undefined) ??
-  'e9c996d5-497f-4eec-9bde-630019ad525b'
+  (import.meta.env.VITE_OPENPANEL_CLIENT_ID as string | undefined) ?? ''
 ).trim();
 
 /** OpenPanel API base URL. */
 export const OPENPANEL_API_URL = (
-  (import.meta.env.VITE_OPENPANEL_API_URL as string | undefined) ??
-  'https://panel.tinyhumans.ai/api'
+  (import.meta.env.VITE_OPENPANEL_API_URL as string | undefined) ?? ''
 ).trim();
 
 /** Sentry DSN for error reporting. Leave blank to disable. */

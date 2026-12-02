@@ -106,6 +106,7 @@ vi.mock('../../lib/coreState/store', () => ({
       onboardingCompleted: true,
       chatOnboardingCompleted: true,
       analyticsEnabled: false,
+      updateEnabled: false,
       localState: {},
       runtime: {},
     },

@@ -793,6 +793,7 @@ const en: TranslationMap = {
   'settings.about.lastChecked': 'Last checked',
   'settings.about.checking': 'Checking...',
   'settings.about.checkForUpdates': 'Check for updates',
+  'settings.about.updateDisabled': 'Updates are disabled',
   'settings.about.releases': 'Releases',
   'settings.about.resources': 'Resources',
   'settings.about.releasesDesc': 'Browse release notes and earlier builds on GitHub.',
