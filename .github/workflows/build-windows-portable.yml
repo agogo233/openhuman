@@ -1,0 +1,137 @@
+---
+name: Build Windows Portable
+
+# Unsigned portable Windows x64 build. Compiles with --no-bundle (the `app`
+# target is macOS-only in the Tauri bundler and copies nothing on Windows), then
+# assembles OpenHuman.exe + bundled-modules into a single-layer folder.
+# windows-2022 is GA (verified in actions/runner-images); when GitHub retires it,
+# bump this one label. Capacity is GitHub-hosted (never "no machine"; at worst queued).
+on:
+  workflow_dispatch:
+    inputs:
+      backend_url:
+        description: 'Backend API base URL baked into the bundle'
+        required: false
+        default: 'https://api.tinyhumans.ai'
+      app_env:
+        description: 'App environment label (production | staging)'
+        required: false
+        default: 'production'
+  push:
+    branches: [main, release]
+
+permissions:
+  # `actions: read` lets scripts/ci-cancel-aware.sh poll the run status so
+  # cancelled builds stop themselves instead of running to the timeout.
+  actions: read
+  contents: read
+
+concurrency:
+  group: build-windows-portable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Win x64 portable (unsigned)
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      # Consumed by the ci-cancel-aware.sh cancellation watchdog.
+      GH_TOKEN: ${{ github.token }}
+      # Baked into the frontend bundle and OpenHuman.cmd, aligned with the
+      # backend default (crates/openhuman-tinyhumans hosted/channel_link/managed.rs)
+      # so the front and back agree without a repo var override.
+      TELEGRAM_BOT_USERNAME: ${{ vars.VITE_TELEGRAM_BOT_USERNAME || 'openhumanaibot' }}
+    steps:
+      - name: Enable long Git paths
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.10.0
+          cache: true
+
+      - name: Setup Node.js 24.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+
+      - name: Install Rust (rust-toolchain.toml 1.99.1)
+        uses: dtolnay/rust-toolchain@1.99.1
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            crates/openhuman-app -> target
+          cache-on-failure: true
+          key: win-portable
+
+      - name: Install dependencies
+        run: bash scripts/ci-cancel-aware.sh pnpm install --frozen-lockfile
+
+      - name: Stage pinned native modules
+        run: node scripts/release/stage-modules.mjs --target x86_64-pc-windows-msvc
+
+      - name: Verify bundled modules (pre-build)
+        run: node scripts/release/verify-bundled-modules.mjs --target x86_64-pc-windows-msvc
+
+      - name: Build portable app (no bundle, portable data dir)
+        shell: bash
+        working-directory: app
+        env:
+          VITE_BACKEND_URL: ${{ inputs.backend_url || 'https://api.tinyhumans.ai' }}
+          OPENHUMAN_APP_ENV: ${{ inputs.app_env || 'production' }}
+          VITE_OPENHUMAN_APP_ENV: ${{ inputs.app_env || 'production' }}
+          VITE_BUILD_SHA: ${{ github.sha }}
+          OPENHUMAN_BUILD_SHA: ${{ github.sha }}
+          VITE_TELEGRAM_BOT_USERNAME: ${{ env.TELEGRAM_BOT_USERNAME }}
+        run: |
+          NODE_OPTIONS="--max-old-space-size=8192" bash ../scripts/ci-cancel-aware.sh \
+            pnpm tauri build \
+              --no-bundle \
+              --target x86_64-pc-windows-msvc \
+              -c '{"app":{"appDirectoriesOverride":"./app-data"}}' \
+              -- --bin OpenHuman
+
+      - name: Verify bundled modules (post-build)
+        run: node scripts/release/verify-bundled-modules.mjs --target x86_64-pc-windows-msvc
+
+      - name: Assemble portable directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXE="crates/openhuman-app/target/x86_64-pc-windows-msvc/release/OpenHuman.exe"
+          MODS="crates/openhuman-app/bundled-modules"
+          [ -f "$EXE" ]  || { echo "::error::missing $EXE"; exit 1; }
+          [ -d "$MODS" ] || { echo "::error::missing $MODS"; exit 1; }
+          STAGE="portable"
+          rm -rf "$STAGE"; mkdir -p "$STAGE"
+          cp "$EXE" "$STAGE/OpenHuman.exe"
+          cp -a "$MODS" "$STAGE/bundled-modules"
+          TELEGRAM="${TELEGRAM_BOT_USERNAME:-openhumanaibot}"
+          printf '%s\r\n' \
+            '@echo off' \
+            'set "OPENHUMAN_WORKSPACE=%~dp0app-data\workspace"' \
+            'set "OPENHUMAN_PROJECTS_DIR=%~dp0app-data\projects"' \
+            "set \"OPENHUMAN_TELEGRAM_BOT_USERNAME=$TELEGRAM\"" \
+            'start "" "%~dp0OpenHuman.exe" %*' \
+            > "$STAGE/OpenHuman.cmd"
+          echo "Staged portable tree:"; ls -la "$STAGE"
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: openhuman-win-x64-portable
+          path: portable/**
+          retention-days: 14
+          if-no-files-found: error
