@@ -1456,7 +1456,7 @@ describe('CoreStateProvider — updateEnabled snapshot normalization', () => {
     // `normalizeSnapshot` must default it to `false` so the frontend never
     // observes `undefined`.
     const snapshot = makeSnapshot({ userId: 'u1' });
-    delete (snapshot as Record<string, unknown>).updateEnabled;
+    delete (snapshot as unknown as Record<string, unknown>).updateEnabled;
 
     fetchSnapshot.mockResolvedValue(snapshot);
 

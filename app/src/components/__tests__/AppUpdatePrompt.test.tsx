@@ -12,7 +12,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../test/test-utils';
-import { patchCoreStateSnapshot } from '../lib/coreState/store';
+import { patchCoreStateSnapshot } from '../../lib/coreState/store';
 import AppUpdatePrompt from '../AppUpdatePrompt';
 
 const hoisted = vi.hoisted(() => ({
