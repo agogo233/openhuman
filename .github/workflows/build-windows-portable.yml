@@ -100,7 +100,7 @@ jobs:
             pnpm tauri build \
               --no-bundle \
               --target x86_64-pc-windows-msvc \
-              -c '{"appDirectoriesOverride":"./app-data"}' \
+              -c '{"app":{"appDirectoriesOverride":"./app-data"}}' \
               -- --bin OpenHuman
 
       - name: Verify bundled modules (post-build)
