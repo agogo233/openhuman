@@ -282,7 +282,7 @@ pub fn repair_bundled_modules_acl(dir: &Path) {
         // A NULL DACL grants everyone everything, exactly as the gate says:
         // "writable by another user" — the case this repair exists for.
         let mut refused = true;
-        if let Some(dacl) = (unsafe { dacl.as_ref() }) {
+        if let Some(dacl) = unsafe { dacl.as_ref() } {
             refused = false;
             for index in 0..u32::from(dacl.ace_count) {
                 let mut ace = std::ptr::null_mut();
@@ -337,11 +337,12 @@ pub fn repair_bundled_modules_acl(dir: &Path) {
         // Owner-only, inheritance-protected: full control for the current
         // user, SYSTEM and Administrators; nothing inherited from the drive
         // root. (OI)(CI) lets the new DACL flow to the staged module files.
-        let sddl = format!("D:P(A;OICI;FA;;;{user_string})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)\0");
+        let sddl = format!("D:P(A;OICI;FA;;;{user_string})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)");
+        let wide_sddl: Vec<u16> = sddl.encode_utf16().chain([0]).collect();
         let mut sddl_descriptor = std::ptr::null_mut();
         if unsafe {
             ConvertStringSecurityDescriptorToSecurityDescriptorW(
-                sddl.as_ptr(),
+                wide_sddl.as_ptr(),
                 SDDL_REVISION_1,
                 &mut sddl_descriptor,
                 std::ptr::null_mut(),
