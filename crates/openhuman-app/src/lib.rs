@@ -1950,9 +1950,45 @@ fn install_silent_x_error_handler() {
 #[cfg(not(target_os = "linux"))]
 fn install_silent_x_error_handler() {}
 
+/// Env var the portable launcher sets to keep every app directory (config,
+/// data, cache, logs) beside the executable. Installer builds never set it, so
+/// they keep the platform defaults — `Program Files` is not writable.
+const PORTABLE_APP_DATA_DIR_ENV: &str = "OPENHUMAN_APP_DATA_DIR";
+
+/// A path env var, treating an unset, empty or whitespace-only value as unset
+/// (the core's own env overlay does the same).
+fn non_empty_env_path(name: &str) -> Option<std::path::PathBuf> {
+    std::env::var_os(name)
+        .map(std::path::PathBuf::from)
+        .filter(|dir| !dir.as_os_str().to_string_lossy().trim().is_empty())
+}
+
+/// Point Tauri's app directories at the portable folder and keep the embedded
+/// core's config, workspace and projects inside that same folder, so a portable
+/// copy does not write outside its tree. The workspace keeps the historical
+/// `<root>/workspace` shape, so an existing portable profile (config under
+/// `<root>/.openhuman`) still loads. Per-user `users/` scoping stays disabled
+/// outside `~/.openhuman`, unchanged. Installer builds leave the env unset and
+/// use the platform defaults. Must run before `file_logging::init` (it reads
+/// the workspace) and before `Builder::run` (which consumes the config).
+fn apply_portable_app_directories<R: tauri::Runtime>(context: &mut tauri::Context<R>) {
+    let Some(dir) = non_empty_env_path(PORTABLE_APP_DATA_DIR_ENV) else {
+        return;
+    };
+    context.config_mut().app.app_directories_override = Some(
+        tauri::utils::config::AppDirectoriesOverride::Root(dir.clone()),
+    );
+    if non_empty_env_path("OPENHUMAN_WORKSPACE").is_none() {
+        std::env::set_var("OPENHUMAN_WORKSPACE", dir.join("workspace"));
+    }
+    if non_empty_env_path("OPENHUMAN_PROJECTS_DIR").is_none() {
+        std::env::set_var("OPENHUMAN_PROJECTS_DIR", dir.join("projects"));
+    }
+}
+
 pub fn run() {
     #[cfg(windows)]
-    let context = {
+    let mut context = {
         let mut context = tauri::generate_context!();
         if let Some(main) = context
             .config_mut()
@@ -1968,7 +2004,8 @@ pub fn run() {
         context
     };
     #[cfg(not(windows))]
-    let context = tauri::generate_context!();
+    let mut context = tauri::generate_context!();
+    apply_portable_app_directories(&mut context);
     // Neutralise a broken inherited stderr *pipe* BEFORE any `eprintln!` can
     // fire. On Windows, when the GUI process inherits an stderr pipe whose
     // parent end later closes, the next stdlib stderr write fails with a

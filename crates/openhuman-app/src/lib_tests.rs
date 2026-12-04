@@ -2,6 +2,32 @@ use super::*;
 use crate::test_env::env_lock;
 
 #[test]
+fn non_empty_env_path_ignores_unset_blank_and_whitespace_values() {
+    let _guard = env_lock();
+    let previous = std::env::var_os(PORTABLE_APP_DATA_DIR_ENV);
+
+    std::env::remove_var(PORTABLE_APP_DATA_DIR_ENV);
+    assert_eq!(non_empty_env_path(PORTABLE_APP_DATA_DIR_ENV), None);
+
+    std::env::set_var(PORTABLE_APP_DATA_DIR_ENV, "");
+    assert_eq!(non_empty_env_path(PORTABLE_APP_DATA_DIR_ENV), None);
+
+    std::env::set_var(PORTABLE_APP_DATA_DIR_ENV, "   ");
+    assert_eq!(non_empty_env_path(PORTABLE_APP_DATA_DIR_ENV), None);
+
+    std::env::set_var(PORTABLE_APP_DATA_DIR_ENV, "/tmp/openhuman-portable");
+    assert_eq!(
+        non_empty_env_path(PORTABLE_APP_DATA_DIR_ENV),
+        Some(std::path::PathBuf::from("/tmp/openhuman-portable"))
+    );
+
+    match previous {
+        Some(value) => std::env::set_var(PORTABLE_APP_DATA_DIR_ENV, value),
+        None => std::env::remove_var(PORTABLE_APP_DATA_DIR_ENV),
+    }
+}
+
+#[test]
 fn main_window_centering_only_follows_failed_restore_and_maximize() {
     assert!(!should_center_main_window(true, false, false));
     assert!(should_center_main_window(false, true, false));

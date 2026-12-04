@@ -1,9 +1,15 @@
 ---
 name: Build Windows Portable
 
-# Unsigned portable Windows x64 build. Compiles with --no-bundle (the `app`
-# target is macOS-only in the Tauri bundler and copies nothing on Windows), then
-# assembles OpenHuman.exe + bundled-modules into a single-layer folder.
+# Unsigned Windows x64 build: a portable folder and an NSIS installer from the
+# same binary. Data-directory isolation is chosen at runtime by
+# OPENHUMAN_APP_DATA_DIR (the portable launcher sets it; the installer does
+# not), so one compile serves both artifacts. The portable copy is assembled
+# from a --no-bundle build (the `app` target is macOS-only in the Tauri bundler
+# and copies nothing on Windows); the installer is bundled by a second
+# `tauri build --bundles nsis` that reuses the cached compile (the frontend
+# before-build reruns). Nothing here is signed: Tauri's updater artifacts stay
+# off (createUpdaterArtifacts=false), so no signing key is required.
 # windows-2022 is GA (verified in actions/runner-images); when GitHub retires it,
 # bump this one label. Capacity is GitHub-hosted (never "no machine"; at worst queued).
 on:
@@ -32,9 +38,11 @@ concurrency:
 
 jobs:
   build:
-    name: Win x64 portable (unsigned)
+    name: Win x64 portable + installer (unsigned)
     runs-on: windows-2022
-    timeout-minutes: 120
+    # 150, not 120: the compile alone has taken ~72 min cold, and the installer
+    # pass re-runs the frontend before-build plus NSIS bundling.
+    timeout-minutes: 150
     env:
       # Consumed by the ci-cancel-aware.sh cancellation watchdog.
       GH_TOKEN: ${{ github.token }}
@@ -85,7 +93,7 @@ jobs:
       - name: Verify bundled modules (pre-build)
         run: node scripts/release/verify-bundled-modules.mjs --target x86_64-pc-windows-msvc
 
-      - name: Build portable app (no bundle, portable data dir)
+      - name: Build app (no bundle)
         shell: bash
         working-directory: app
         env:
@@ -100,7 +108,6 @@ jobs:
             pnpm tauri build \
               --no-bundle \
               --target x86_64-pc-windows-msvc \
-              -c '{"app":{"appDirectoriesOverride":"./app-data"}}' \
               -- --bin OpenHuman
 
       - name: Verify bundled modules (post-build)
@@ -119,8 +126,12 @@ jobs:
           cp "$EXE" "$STAGE/OpenHuman.exe"
           cp -a "$MODS" "$STAGE/bundled-modules"
           TELEGRAM="${TELEGRAM_BOT_USERNAME:-openhumanaibot}"
+          # OPENHUMAN_APP_DATA_DIR drives the GUI's runtime override; the other
+          # two keep `OpenHuman.cmd core|mcp ...` (which bypass the GUI path)
+          # in the same portable tree. Same values the shell would derive.
           printf '%s\r\n' \
             '@echo off' \
+            'set "OPENHUMAN_APP_DATA_DIR=%~dp0app-data"' \
             'set "OPENHUMAN_WORKSPACE=%~dp0app-data\workspace"' \
             'set "OPENHUMAN_PROJECTS_DIR=%~dp0app-data\projects"' \
             "set \"OPENHUMAN_TELEGRAM_BOT_USERNAME=$TELEGRAM\"" \
@@ -128,10 +139,49 @@ jobs:
             > "$STAGE/OpenHuman.cmd"
           echo "Staged portable tree:"; ls -la "$STAGE"
 
+      # Second pass over the same cached compile (no config/env difference, so
+      # the cargo build is up to date; the frontend beforeBuildCommand runs
+      # again) to produce the NSIS installer. Without OPENHUMAN_APP_DATA_DIR
+      # the installed app uses the platform defaults; the bundled resources
+      # (prompts, bundled-modules) are copied by the bundler from
+      # tauri.conf.json.
+      - name: Build NSIS installer
+        shell: bash
+        working-directory: app
+        env:
+          VITE_BACKEND_URL: ${{ inputs.backend_url || 'https://api.tinyhumans.ai' }}
+          OPENHUMAN_APP_ENV: ${{ inputs.app_env || 'production' }}
+          VITE_OPENHUMAN_APP_ENV: ${{ inputs.app_env || 'production' }}
+          VITE_BUILD_SHA: ${{ github.sha }}
+          OPENHUMAN_BUILD_SHA: ${{ github.sha }}
+          VITE_TELEGRAM_BOT_USERNAME: ${{ env.TELEGRAM_BOT_USERNAME }}
+        run: |
+          NODE_OPTIONS="--max-old-space-size=8192" bash ../scripts/ci-cancel-aware.sh \
+            pnpm tauri build \
+              --bundles nsis \
+              --target x86_64-pc-windows-msvc \
+              -- --bin OpenHuman
+
+      - name: Locate installer artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIR="crates/openhuman-app/target/x86_64-pc-windows-msvc/release/bundle/nsis"
+          ls -la "$DIR"
+          ls "$DIR"/*-setup.exe >/dev/null 2>&1 || { echo "::error::no NSIS installer in $DIR"; exit 1; }
+
       - name: Upload portable artifact
         uses: actions/upload-artifact@v7
         with:
           name: openhuman-win-x64-portable
           path: portable/**
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: openhuman-win-x64-installer
+          path: crates/openhuman-app/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
           retention-days: 14
           if-no-files-found: error

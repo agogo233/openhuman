@@ -21,9 +21,8 @@ fn maybe_override_tauri_config_for_local_builds() {
 
     // The Tauri CLI injects its own `--config` patch through TAURI_CONFIG, and
     // tauri-build merges that env into the parsed config. Replacing the env
-    // outright would drop the CLI patch (the portable build passes
-    // `app.appDirectoriesOverride` this way), so merge into whatever the CLI
-    // left behind instead.
+    // outright would drop the CLI patch (release runs merge updater/signing
+    // overrides this way), so merge into whatever the CLI left behind instead.
     let mut merged = match env::var("TAURI_CONFIG") {
         Ok(existing) => serde_json::from_str::<serde_json::Value>(&existing).unwrap_or_else(|_| {
             println!("cargo:warning=Ignoring unparsable TAURI_CONFIG override");
