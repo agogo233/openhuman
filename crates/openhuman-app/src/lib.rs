@@ -69,6 +69,8 @@ mod app_update;
 // Artifact export commands (#2779): the OS save dialog (`save_artifact_as`)
 // and the cross-platform Downloads copy.
 mod artifact_commands;
+#[cfg(target_os = "windows")]
+mod bundle_acl;
 mod claude_code;
 mod core_process;
 mod core_rpc;
@@ -2536,6 +2538,14 @@ pub fn run() {
                 if let Ok(resource_dir) = app.path().resource_dir() {
                     let bundled = resource_dir.join("bundled-modules");
                     if bundled.is_dir() {
+                        // tinybus's placement gate refuses a module directory
+                        // an untrusted principal can write; a portable
+                        // extraction onto a data drive inherits that drive's
+                        // permissive root ACL and the release-cache fallback
+                        // needs the network. Repair the DACL before the core
+                        // resolves anything (see `bundle_acl`).
+                        #[cfg(windows)]
+                        bundle_acl::repair_bundled_modules_acl(&bundled);
                         if openhuman_rpc::embed::modules::set_bundled_releases_dir(bundled)
                             .is_err()
                         {
