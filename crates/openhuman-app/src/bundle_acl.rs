@@ -176,7 +176,7 @@ pub fn repair_bundled_modules_acl(dir: &Path) {
         );
     };
 
-    let wide_dir = dir.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();
+    let mut wide_dir = dir.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();
     let mut owner = std::ptr::null_mut();
     let mut dacl = std::ptr::null_mut();
     let mut descriptor = std::ptr::null_mut();
