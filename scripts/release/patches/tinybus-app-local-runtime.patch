@@ -1,0 +1,42 @@
+diff --git a/crates/tinybus/src/module/cache.rs b/crates/tinybus/src/module/cache.rs
+index dcddca6..15fc810 100644
+--- a/crates/tinybus/src/module/cache.rs
++++ b/crates/tinybus/src/module/cache.rs
+@@ -357,13 +357,36 @@ fn collect_modules(path: &Path, found: &mut Vec<PathBuf>) -> std::io::Result<()>
+         let path = entry?.path();
+         if path.is_dir() {
+             collect_modules(&path, found)?;
+-        } else if path.extension().and_then(|value| value.to_str()) == Some(library_extension()) {
++        } else if path.extension().and_then(|value| value.to_str()) == Some(library_extension())
++            && !is_app_local_runtime(&path)
++        {
+             found.push(path);
+         }
+     }
+     Ok(())
+ }
+ 
++/// Loader dependencies an installer stages beside a module, never modules.
++///
++/// The app-local Visual C++ runtime must sit beside the module library
++/// (`LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR` searches nowhere else), but it is a
++/// dependency, not a platform module: a release archive names exactly one
++/// module, and its allowlist never covers the runtime.
++fn is_app_local_runtime(path: &Path) -> bool {
++    let name = path.file_name().and_then(|value| value.to_str());
++    name.is_some_and(|value| {
++        matches!(
++            value.to_ascii_lowercase().as_str(),
++            "vcruntime140.dll"
++                | "vcruntime140_1.dll"
++                | "msvcp140.dll"
++                | "msvcp140_1.dll"
++                | "msvcp140_2.dll"
++                | "concrt140.dll"
++        )
++    })
++}
++
+ /// A fresh staging directory outside the version directory containing `dir`.
+ ///
+ /// Staging sits in the module directory, above the version directory, so

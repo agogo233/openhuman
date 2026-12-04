@@ -61,6 +61,17 @@ jobs:
           fetch-depth: 1
           submodules: recursive
 
+      # Stopgap for the Windows-only refusal "release archive contains multiple
+      # platform modules": stage-modules ships vcruntime140.dll beside every
+      # module (app-local VC runtime, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR), but
+      # tinybus find_module counts every .dll as a platform module and refuses
+      # the bundle, so tinysecurity (and login with it) never loads. Patch the
+      # vendored tinybus until the fix lands upstream (tinyhumansai/tinybus);
+      # drop this step and the patch file together after the gitlink bump.
+      - name: Patch vendored tinybus (app-local VC runtime is not a module)
+        shell: bash
+        run: git -C vendor/tinybus apply --whitespace=nowarn "$GITHUB_WORKSPACE/scripts/release/patches/tinybus-app-local-runtime.patch"
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
