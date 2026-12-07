@@ -137,13 +137,13 @@ jobs:
           cp "$EXE" "$STAGE/OpenHuman.exe"
           cp -a "$MODS" "$STAGE/bundled-modules"
           TELEGRAM="${TELEGRAM_BOT_USERNAME:-openhumanaibot}"
-          # OPENHUMAN_APP_DATA_DIR drives the GUI's runtime override; the other
-          # two keep `OpenHuman.cmd core|mcp ...` (which bypass the GUI path)
-          # in the same portable tree. Same values the shell would derive.
+          # Keys and credentials (keyring, auth-profiles, config) are written
+          # under the per-user home directory (~/.openhuman) by default: a
+          # data-volume root carries "Authenticated Users: Modify" and would
+          # cause namespace admission to refuse the encrypted store.  Projects
+          # stay next to the exe so agent deliverables are portable.
           printf '%s\r\n' \
             '@echo off' \
-            'set "OPENHUMAN_APP_DATA_DIR=%~dp0app-data"' \
-            'set "OPENHUMAN_WORKSPACE=%~dp0app-data\workspace"' \
             'set "OPENHUMAN_PROJECTS_DIR=%~dp0app-data\projects"' \
             "set \"OPENHUMAN_TELEGRAM_BOT_USERNAME=$TELEGRAM\"" \
             'start "" "%~dp0OpenHuman.exe" %*' \
