@@ -2320,7 +2320,10 @@ pub fn run() {
             ForwardResult::Forwarded => {
                 std::process::exit(0);
             }
-            ForwardResult::NoPrimary | ForwardResult::ForwardFailed | ForwardResult::NoUrls => {}
+            ForwardResult::NoPrimary
+            | ForwardResult::PrimaryBusy
+            | ForwardResult::ForwardFailed
+            | ForwardResult::NoUrls => {}
         }
         deep_link_ipc::bind_and_listen()
     };
